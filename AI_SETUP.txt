@@ -1,0 +1,35 @@
+DIGITAL MIND AI — الإعداد
+========================
+الواجهة تدعم مساعداً عاماً، مساعداً داخل كل مادة، ومساعداً للمنشور مع نصه.
+ملفات PDF المرفوعة مباشرة تقرأ نصياً من المتصفح ثم تُرسل المقتطفات عند إرسال السؤال.
+PDF المصور لا يدعم OCR؛ Word وPowerPoint والروابط الخارجية لا تُقرأ تلقائياً، يمكن لصق نصها.
+المساعد لا يرسل شيئاً إلى Cloudflare إلى أن يرسل المستخدم السؤال. المحادثة لا تحفظ في Firestore.
+تنبيه: المساعد يرسل السؤال والنص المضاف إلى خدمة خارجية، وقد يخطئ.
+لا يحتاج مفتاح AI في GitHub. الخادم يستخدم Workers AI binding.
+النسخة تحتاج نشر Worker مرة واحدة؛ قبل الربط يظهر تنبيه ولا يولد إجابات وهمية.
+
+1) افتح https://dash.cloudflare.com/ وسجل بحساب Cloudflare.
+2) احتفظ بالخطة المجانية. من VS Code افتح مجلد ai-server في Terminal.
+3) نفذ:
+   npx.cmd wrangler login
+4) افتح wrangler.jsonc وأضف أصل موقع GitHub Pages إلى ALLOWED_ORIGINS
+   (مثلاً https://USERNAME.github.io فقط، بلا /اسم-المستودع).
+   إذا تستخدم رابط Firebase الحالي فهو مضاف بالفعل.
+5) نفذ:
+   npx.cmd wrangler deploy
+6) نفذ:
+   npx.cmd wrangler secret put FIREBASE_WEB_API_KEY
+   عند الطلب ألصق قيمة apiKey من firebase-config.js (مفتاح إعداد Firebase العام الموجود أصلاً).
+   لا تستخدم مفتاح Service Account ولا كلمة مرور الحساب.
+7) انسخ HTTPS URL من نتيجة deploy وضعه بين علامتي الاقتباس في ai-config.js
+   مثال: export const AI_ENDPOINT = 'https://digital-mind-ai.اسم-حسابك.workers.dev';
+8) من مجلد المشروع الرئيسي انشر قواعد Firestore إذا لم تكن نشرت نسخة المراحل:
+   firebase.cmd deploy --only firestore:rules --project digital-mind-bca38
+9) ارفع ملفات واجهة الويب إلى GitHub Pages أو Firebase Hosting.
+   لا ترفع ai-server أو README أو ملفات الإعداد إلى GitHub Pages؛ الخادم ينشر منفصلاً.
+10) جرب حساب الإدارة، حساب طالب معتمد، وحساباً موقوفاً؛ وتحقق من عدم عمل المساعد للموقوف.
+   إذا واجهت 429 فقد استنفدت الحصة أو الحد اللحظي.
+الخطة المجانية لها حصة يومية مشتركة لا تضمن خدمة 120 طالباً بلا انقطاع.
+الخادم يحد طلبات المستخدم تقريبياً إلى 3 بالدقيقة باستخدام Cloudflare rate limit لكل موقع Cloudflare.
+لا تُفعّل Workers Paid إن كنت تريد عدم تجاوز الحصة المجانية.
+هذه نسخة تطوير تم فحص تركيب ملفاتها، ولم تُنشر أو تُختبر مع حساب Cloudflare/Firebase الفعلي.

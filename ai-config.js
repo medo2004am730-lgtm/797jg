@@ -1,0 +1,1 @@
+export const AI_ENDPOINT = "https://digital-mind-ai.medo2004am730-530.workers.dev";
